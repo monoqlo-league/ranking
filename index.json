@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-01T14:23:32+00:00",
- "latest": "2026-12-01T14:23:21Z",
+ "generated": "2026-12-03T15:01:11+00:00",
+ "latest": "2026-12-03T15:00:59Z",
  "files": {
   "account-change.csv": {
    "updated": "2026-11-01T03:26:42Z",
@@ -86,9 +86,9 @@
    "games": 485
   },
   "data/202612.csv": {
-   "updated": "2026-12-01T14:23:21Z",
-   "size": 5887,
-   "games": 23
+   "updated": "2026-12-03T15:00:59Z",
+   "size": 17145,
+   "games": 69
   },
   "summary/202509-summary.csv": {
    "updated": "2026-10-06T16:15:54Z",
