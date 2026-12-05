@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-05T02:24:59+00:00",
- "latest": "2026-12-05T02:24:50Z",
+ "generated": "2026-12-05T02:25:18+00:00",
+ "latest": "2026-12-05T02:25:09Z",
  "files": {
   "account-change.csv": {
    "updated": "2026-11-01T03:26:42Z",
@@ -149,6 +149,10 @@
   "summary/202611-summary.csv": {
    "updated": "2026-12-05T02:24:50Z",
    "size": 520725
+  },
+  "summary/202612-summary.csv": {
+   "updated": "2026-12-05T02:25:09Z",
+   "size": 65286
   }
  }
 }
