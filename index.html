@@ -83,6 +83,16 @@ dialog{border:1px solid var(--line);border-radius:14px;background:var(--surface)
 dialog::backdrop{background:rgba(10,20,15,.45)}
 .dhead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:20px 20px 12px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--surface);z-index:1}
 .dhead h2{margin:0;font-size:22px;font-weight:900;line-height:1.3;word-break:break-all}
+.dnrow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.dtype{font-size:15px;font-weight:700;color:var(--accent);line-height:1.3}
+.dtype.none{font-size:12px;font-weight:500;color:var(--muted)}
+.helpbox table.tt{border-collapse:collapse;width:100%;font-size:12.5px;margin:2px 0}
+.helpbox table.tt th,.helpbox table.tt td{border:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+.helpbox table.tt th{background:var(--surface);font-weight:700;white-space:nowrap}
+.helpbox table.tt td{white-space:normal;overflow-wrap:anywhere}
+.helpbox table.tt{table-layout:auto;min-width:0}
+#thelpbox{scroll-margin-top:var(--dhead-h,140px)}
+.helpbox .fx{font-family:"IBM Plex Mono",monospace;font-size:12.5px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 8px;overflow-wrap:anywhere}
 .dsub{font-size:13px;color:var(--muted);margin-top:4px;display:flex;flex-wrap:wrap;gap:2px 14px}
 .dsub b{font-family:"IBM Plex Mono",monospace;font-weight:500;color:var(--ink)}
 .close{all:unset;cursor:pointer;flex:none;width:36px;height:36px;display:grid;place-items:center;border-radius:8px;font-size:20px;color:var(--muted)}
@@ -267,8 +277,41 @@ footer{font-size:12px;color:var(--muted)}
 </div>
 
 <dialog id="dlg" aria-labelledby="dname">
-  <div class="dhead"><div><div class="dscope" id="dscope"></div><h2 id="dname"></h2><div class="dsub" id="dsub"></div></div><button class="close" id="dclose" aria-label="閉じる">×</button></div>
+  <div class="dhead"><div><div class="dscope" id="dscope"></div><div class="dnrow"><h2 id="dname"></h2><span class="dtype" id="dtype"></span><button type="button" class="helpbtn" id="thelp" aria-expanded="false" aria-controls="thelpbox" aria-label="打ち手の型の説明" title="打ち手の型の説明">?</button></div><div class="dsub" id="dsub"></div></div><button class="close" id="dclose" aria-label="閉じる">×</button></div>
   <div class="dbody">
+    <div class="helpbox" id="thelpbox" hidden>
+      <p>名前の横の「型」は、詳細成績(牌譜の集計)から、このプレイヤーの打ち方を<b>攻め・守り(縦軸)</b>と<b>鳴き・ダマ(横軸)</b>の2つで分けたもの。2つをつなげて「攻撃副露型」「守備面前ダマ多用型」のように呼ぶ。</p>
+      <h4>縦軸:攻め・守り(攻撃スコア)</h4>
+      <table class="tt"><tbody>
+        <tr><th>超攻撃</th><td>攻撃スコア 90.0 以上。和了も放銃も多く、立直・鳴きで積極的に前に出る。</td></tr>
+        <tr><th>攻撃</th><td>85.0〜89.9。押しが強めで、局に参加する回数が多い。</td></tr>
+        <tr><th>バランス</th><td>78.0〜84.9。攻めと守りの釣り合いが取れている。</td></tr>
+        <tr><th>守備</th><td>72.1〜77.9。放銃が少なく、無理に前に出ない。</td></tr>
+        <tr><th>鉄壁</th><td>72.0 以下。守備型の中でも特に放銃・参加が少ない。</td></tr>
+      </tbody></table>
+      <h4>横軸:鳴き・ダマ</h4>
+      <table class="tt"><tbody>
+        <tr><th>副露</th><td>副露率 30% 以上。よく鳴いて手を進める。</td></tr>
+        <tr><th>副露ダマ多用</th><td>副露率 30% 以上で、ダマ和了率 15% 以上。鳴きが多く、面前のときも立直せずダマで和了ることが多い。</td></tr>
+        <tr><th>面前</th><td>副露率 25% 未満。鳴かずに面前で手を作る。</td></tr>
+        <tr><th>面前ダマ多用</th><td>副露率 25% 未満で、ダマ和了率 15% 以上。面前で、立直せずダマで和了ることが多い。</td></tr>
+        <tr><th>(付けない)</th><td>副露率 25〜30%。鳴きは平均的なので、縦軸だけで「攻撃型」「バランス型」のように呼ぶ。</td></tr>
+      </tbody></table>
+      <h4>分類のしかた(計算式)</h4>
+      <div class="fx">攻撃スコア = 和了率 × 1.5 + 放銃率 × 2.0 + (立直率 + 副露率) × 0.5</div>
+      <ul style="margin-top:6px">
+        <li>和了率・放銃率・立直率・副露率は、局数に対する割合を % の数字のまま使う(和了率 22% なら 22 × 1.5 = 33)。</li>
+        <li>ダマ和了率は、和了のうち立直も副露もしていない和了の割合。</li>
+        <li>境目の数字は固定(リーグの平均で動く相対評価ではない)。</li>
+        <li>この計算式と境目は「SE」がAIと相談して決めた。</li>
+      </ul>
+      <h4>表示する人</h4>
+      <ul>
+        <li>月のランキングでは、その月に <b>10戦以上</b> 打った人に表示する。</li>
+        <li>通算では、<b>50戦以上</b> 打った人に表示する。</li>
+        <li>計算に使うのは、詳細成績(牌譜の集計)がある対局だけ。BANのプレイヤーには表示しない。</li>
+      </ul>
+    </div>
     <section class="awards" aria-labelledby="awh">
       <h3 id="awh">入賞記録 <span>月間ランキング1〜5位</span></h3>
       <div id="awards"></div>
@@ -702,11 +745,11 @@ function openVs(i){
   $("reh").textContent=CUR==="total"?"戦績(通算)":`戦績(${ymLabel(CUR)})`;
   renderAwards(p.id);
   renderGames(p);
-  setHelp(false);                                    // 説明は、開くたびに閉じた状態から始める
+  setHelp(false);setTypeHelp(false);                 // 説明は、開くたびに閉じた状態から始める
   $("dsub").innerHTML=`<span>総合 <b>${p.ban?"BAN":p.acct?"アカ変(通算は順位の対象外)":p.few?`—(${TOTAL_MIN}戦未満)`:p.rank+"位"}</b></span><span>合計PT <b class="${p.pt>=0?"plus":"minus"}">${f(p.pt,1)}</b></span><span>対局数 <b>${p.n}</b></span><span>対戦相手 <b>${p.vs.length}</b>人</span>`;
   VSP=i;renderVs();
-  renderStat();                                      // 詳細成績(その月の集計が読めていれば出る。まだなら、読めたときに出す)
-  const view=CUR;summaryOf(view).then(()=>{if(CUR===view&&VSP===i&&dlg.open)renderStat()});
+  renderStat();renderType(p);                         // 詳細成績と型(その月の集計が読めていれば出る。まだなら、読めたときに出す)
+  const view=CUR;summaryOf(view).then(()=>{if(CUR===view&&VSP===i&&dlg.open){renderStat();renderType(p)}});
   if(!dlg.open) dlg.showModal();
   $("dclose").focus({preventScroll:true}); dlg.scrollTop=0;
 }
@@ -716,6 +759,28 @@ $("vth").addEventListener("click",e=>{const b=e.target.closest("button[data-vk]"
   if(b.dataset.vk===VSK)VSDIR=-VSDIR; else{VSK=b.dataset.vk;VSDIR=-1}
   renderVs()});
 $("gtb").addEventListener("click",e=>{const b=e.target.closest(".oppbtn");if(b)openVs(+b.dataset.i)});
+/* 打ち手の型。詳細成績から、縦軸(攻撃スコア)と横軸(副露率・ダマ和了率)で決める。月は10戦以上、通算は50戦以上に出す */
+const TYPE_MIN={month:10,total:50};
+function playType(x){
+  if(!x||!x.hands||!x.agari) return null;
+  const pc=(a,b)=>a/b*100,ag=pc(x.agari,x.hands),hj=pc(x.houju,x.hands),rc=pc(x.riichi,x.hands),fr=pc(x.furo,x.hands),dm=pc(x.dama,x.agari);
+  const score=ag*1.5+hj*2.0+(rc+fr)*0.5;
+  const v=score>=90?"超攻撃":score>=85?"攻撃":score>=78?"バランス":score>72?"守備":"鉄壁";
+  const base=fr>=30?"副露":fr<25?"面前":"";
+  return {name:v+(base?base+(dm>=15?"ダマ多用":""):"")+"型",score,fr,dm};
+}
+function renderType(p){
+  const el=$("dtype"),min=CUR==="total"?TYPE_MIN.total:TYPE_MIN.month;
+  el.className="dtype";el.removeAttribute("title");
+  if(p.ban){el.textContent="";return}
+  if(p.n<min){el.className="dtype none";el.textContent=`型は${min}戦以上で表示`;return}
+  const t=playType(playerStat(p.id));
+  if(!t){el.className="dtype none";el.textContent=SUMM_OK.has(CUR)?"型は詳細成績がある月だけ":"";return}
+  el.textContent=t.name;
+  el.title=`攻撃スコア ${t.score.toFixed(1)}・副露率 ${t.fr.toFixed(1)}%・ダマ和了率 ${t.dm.toFixed(1)}%`;
+}
+function setTypeHelp(open){$("thelpbox").hidden=!open;$("thelp").setAttribute("aria-expanded",open);if(open){$("thelpbox").style.setProperty("--dhead-h",(document.querySelector("#dlg .dhead").offsetHeight+8)+"px");$("thelpbox").scrollIntoView({block:"start"})}}
+$("thelp").addEventListener("click",()=>setTypeHelp($("thelpbox").hidden));
 /* 相性表の説明の開閉 */
 function setHelp(open){$("vhelpbox").hidden=!open;$("vhelp").setAttribute("aria-expanded",open)}
 $("vhelp").addEventListener("click",()=>setHelp($("vhelpbox").hidden));
