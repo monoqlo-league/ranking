@@ -238,7 +238,6 @@ tr.acct .pname{color:var(--muted)}
 .tvchart .pt{cursor:pointer;stroke:var(--surface);stroke-width:1.5}
 .tvchart .pt:hover,.tvchart .pt.hit{stroke:var(--ink);stroke-width:2}
 .tvchart .pl{fill:var(--ink);font-size:11px;cursor:pointer}
-.tvchart .tk.key{fill:var(--ink);font-weight:700}
 .tvchart .gm{stroke:var(--line-strong,#999);stroke-width:1}
 .tvchart .pt.on{stroke:var(--accent);stroke-width:3.5}
 .tvchart .pl.on{fill:var(--accent);font-weight:900;paint-order:stroke;stroke:var(--surface);stroke-width:3px}
@@ -859,9 +858,9 @@ async function renderTypes(){
   const keyX=[30,33].filter(v=>v>x0&&v<fx);
   let lastX=-99;
   for(let v=x0;v<=fx;v+=5){const px=X(v);g+=`<line class="gm" x1="${px}" y1="${H-B}" x2="${px}" y2="${H-B+4}"/>`;
-    if(keyX.includes(v)){g+=`<text class="tk key" x="${px}" y="${H-B+16}" text-anchor="middle">${v}%</text>`;lastX=px}
+    if(keyX.includes(v)){g+=`<text class="tk" x="${px}" y="${H-B+16}" text-anchor="middle">${v}%</text>`;lastX=px}
     else if(px-lastX>=30&&keyX.every(k=>Math.abs(X(k)-px)>=30)){g+=`<text class="tk" x="${px}" y="${H-B+16}" text-anchor="middle">${v}%</text>`;lastX=px}}
-  for(const v of keyX) if(!(v%5===0)) g+=`<text class="tk key" x="${X(v)}" y="${H-B+16}" text-anchor="middle">${v}%</text>`;
+  for(const v of keyX) if(!(v%5===0)) g+=`<text class="tk" x="${X(v)}" y="${H-B+16}" text-anchor="middle">${v}%</text>`;
   g+=`<text class="tk" x="${(L+W-R)/2}" y="${H-4}" text-anchor="middle">副露率 →</text>`;
   for(const v of [30,33]) if(v>x0&&v<fx) g+=`<line class="bd" x1="${X(v)}" y1="${T}" x2="${X(v)}" y2="${H-B}"/>`;
   const yl=[];
