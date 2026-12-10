@@ -247,7 +247,8 @@ tr.acct .pname{color:var(--muted)}
 .tvchart .pl.dim,.tvchart .pt.dim,.tvchart .ld.dim{opacity:.15}
 .tvchart .ld{stroke:var(--muted);stroke-width:.8;opacity:.6}
 .tvnote{font-size:12px;color:var(--muted);margin:4px 4px 0}
-@media (max-width:600px){.tvchart .pl,.tvchart .ld{display:none}.tvchart .pl.on{display:inline}}
+/* スマホでは図が縮むので、名前は図の中の大きさを上げて読めるようにし、常に出す */
+@media (max-width:600px){.tvchart .pl{font-size:21px}.tvchart .pl.on{font-size:24px}.tvchart .ld{stroke-width:1.2}}
 .tvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
 .tvcard{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--tc,var(--muted));border-radius:10px;padding:10px 12px;display:grid;gap:6px;align-content:start}
 .tvcard h3{margin:0;font-size:14px;font-weight:900;display:flex;justify-content:space-between;gap:8px}
@@ -874,7 +875,7 @@ async function renderTypes(){
   for(const r of rows){const cx=X(r.t.fr),cy=Y(r.t.score),dim=hit(r)?"":" dim";
     g+=`<circle class="pt${dim}${q&&hit(r)?" hit":""}" data-i="${r.p.i}" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="5" style="fill:${TV_COL[r.t.v]}"><title>${esc(r.p.name)}:${r.t.name}(攻撃スコア ${r.t.score.toFixed(1)}・副露率 ${r.t.fr.toFixed(1)}%・ダマ和了率 ${r.t.dm.toFixed(1)}%)</title></circle>`+
        `<line class="ld${dim}" data-for="${r.p.i}"/><text class="pl${dim}" data-for="${r.p.i}" data-cx="${cx.toFixed(1)}" data-cy="${cy.toFixed(1)}" x="${(cx+7).toFixed(1)}" y="${(cy+4).toFixed(1)}">${esc(r.p.name)}</text>`}
-  $("tvchart").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="攻撃スコアと副露率の図">${g}</svg><p class="tvnote">縦=攻撃スコア、横=副露率。点線が型の境界(副露率 30%・33%)。人の多い範囲を広げ、少ない範囲を縮めているので、目盛りの間隔は均等ではない。範囲と間隔は表示中の人から毎回計算する。点か名前(下の一覧の名前も)に重ねると、同じ人の点と名前が強調される。押すとその人の成績が開く。スマホでは1回目のタップで強調、2回目で成績が開く(狭い画面では図の名前を省き、強調した人だけ名前を出す)。</p>`;
+  $("tvchart").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="攻撃スコアと副露率の図">${g}</svg><p class="tvnote">縦=攻撃スコア、横=副露率。点線が型の境界(副露率 30%・33%)。人の多い範囲を広げ、少ない範囲を縮めているので、目盛りの間隔は均等ではない。範囲と間隔は表示中の人から毎回計算する。点か名前(下の一覧の名前も)に重ねると、同じ人の点と名前が強調される。押すとその人の成績が開く。スマホでは1回目のタップで強調、2回目で成績が開く。</p>`;
   placeLabels($("tvchart").querySelector("svg"),W,H,L,R,T,B);
   /* 型ごとの一覧 */
   let cards="";
@@ -905,16 +906,19 @@ function placeLabels(svg,W,H,L,R,T,B){
   /* 混んでいない点から置くと、混んだ所の名前が置けずに残りやすい。混んでいる点から先に置く */
   const crowd=p=>pts.filter(q=>Math.hypot(q.x-p.x,q.y-p.y)<40).length;
   const order=[...pts].sort((a,b)=>crowd(b)-crowd(a));
+  const narrow=matchMedia("(max-width:600px)").matches;
   for(const p of order){
     const bb=p.t.getBBox(),w=bb.width+2,h=bb.height;
     if(!bb.width) continue;                                           // 名前を出さない幅(スマホ)では動かさない
     const cands=[];
-    for(const d of [8,18,30,44,60,80,100]){
+    const far=narrow?[130,170,220,280]:[];                             // スマホは、置けない名前を遠くに逃がしてでも出す
+    for(const d of [8,18,30,44,60,80,100,...far]){
       cands.push([d,-h/2],[-d-w,-h/2],[-w/2,-d-h],[-w/2,d],[d*.7,-d*.7-h],[d*.7,d*.7],[-d*.7-w,-d*.7-h],[-d*.7-w,d*.7]);
     }
     let ok=null;
     for(const [dx,dy] of cands){const a={x:p.x+dx,y:p.y+dy,w,h};if(inside(a)&&!boxes.some(b=>hit(a,b))){ok=[a,Math.hypot(dx,dy)];break}}
     const ln=svg.querySelector(`line.ld[data-for="${p.t.dataset.for}"]`);
+    if(!ok&&narrow){const a0=cands.map(([dx,dy])=>({x:p.x+dx,y:p.y+dy,w,h})).find(inside)||{x:p.x+8,y:p.y-h/2,w,h};ok=[a0,30]}   // 最後は重なっても出す
     if(!ok){p.t.style.display="none";continue}
     const [a,dist]=ok;boxes.push(a);
     p.t.setAttribute("x",(a.x+1).toFixed(1));p.t.setAttribute("y",(a.y+h-3).toFixed(1));
