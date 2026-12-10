@@ -335,8 +335,8 @@ footer{font-size:12px;color:var(--muted)}
       <table class="tt"><tbody>
         <tr><th>超攻撃</th><td>攻撃スコア 90.0 以上。和了も放銃も多く、立直・鳴きで積極的に前に出る。</td></tr>
         <tr><th>攻撃</th><td>85.0〜89.9。押しが強めで、局に参加する回数が多い。</td></tr>
-        <tr><th>バランス</th><td>78.0〜84.9。攻めと守りの釣り合いが取れている。</td></tr>
-        <tr><th>守備</th><td>72.1〜77.9。放銃が少なく、無理に前に出ない。</td></tr>
+        <tr><th>バランス</th><td>80.0〜84.9。攻めと守りの釣り合いが取れている。</td></tr>
+        <tr><th>守備</th><td>72.1〜79.9。放銃が少なく、無理に前に出ない。</td></tr>
         <tr><th>鉄壁</th><td>72.0 以下。守備型の中でも特に放銃・参加が少ない。</td></tr>
       </tbody></table>
       <h4>横軸:鳴き・ダマ</h4>
@@ -818,7 +818,7 @@ function playType(x){
   if(!x||!x.hands||!x.agari) return null;
   const pc=(a,b)=>a/b*100,ag=pc(x.agari,x.hands),hj=pc(x.houju,x.hands),rc=pc(x.riichi,x.hands),fr=pc(x.furo,x.hands),dm=pc(x.dama,x.agari);
   const score=ag*1.5+hj*2.0+(rc+fr)*0.5;
-  const v=score>=90?"超攻撃":score>=85?"攻撃":score>=78?"バランス":score>72?"守備":"鉄壁";
+  const v=score>=90?"超攻撃":score>=85?"攻撃":score>=80?"バランス":score>72?"守備":"鉄壁";
   const base=fr>=30?"副露":fr<25?"面前":"";
   const h=base?base+(dm>=15?"ダマ多用":""):"";
   return {name:v+h+"型",v,h,score,fr,dm};
@@ -860,12 +860,12 @@ async function renderTypes(){
   g+=`<text class="tk" x="${(L+W-R)/2}" y="${H-4}" text-anchor="middle">副露率 →</text>`;
   for(const v of [25,30]) if(v>x0&&v<fx) g+=`<line class="bd" x1="${X(v)}" y1="${T}" x2="${X(v)}" y2="${H-B}"/>`;
   const yl=[];
-  for(const v of [72,78,85,90]) if(v>y0&&v<y1){g+=`<line class="bd" x1="${L}" y1="${Y(v)}" x2="${W-R}" y2="${Y(v)}"/>`;yl.push(v)}
+  for(const v of [72,80,85,90]) if(v>y0&&v<y1){g+=`<line class="bd" x1="${L}" y1="${Y(v)}" x2="${W-R}" y2="${Y(v)}"/>`;yl.push(v)}
   for(let v=y0;v<=y1;v+=5){g+=`<line class="gm" x1="${L-4}" y1="${Y(v)}" x2="${L}" y2="${Y(v)}"/>`;if(!yl.some(u=>Math.abs(Y(u)-Y(v))<14))yl.push(v)}
   for(const v of yl) g+=`<text class="tk" x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
   const zx=(a,b,n)=>{a=Math.max(a,x0);b=Math.min(b,fx);return a<b?`<text class="zl" x="${(X(a)+X(b))/2}" y="${T-8}" text-anchor="middle">${n}</text>`:""};
   g+=zx(0,25,"面前")+zx(25,30,"—")+zx(30,100,"副露");
-  const band=[[90,999,"超攻撃"],[85,90,"攻撃"],[78,85,"バランス"],[72,78,"守備"],[-999,72,"鉄壁"]];
+  const band=[[90,999,"超攻撃"],[85,90,"攻撃"],[80,85,"バランス"],[72,80,"守備"],[-999,72,"鉄壁"]];
   for(const [a,b,n] of band){const lo=Math.max(a,y0),hi=Math.min(b,y1);if(lo<hi)g+=`<text class="zl" x="${W-R-4}" y="${(Y(lo)+Y(hi))/2+4}" text-anchor="end" style="fill:${TV_COL[n]}">${n}</text>`}
   for(const r of rows){const cx=X(r.t.fr),cy=Y(r.t.score),dim=hit(r)?"":" dim";
     g+=`<circle class="pt${dim}${q&&hit(r)?" hit":""}" data-i="${r.p.i}" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="5" style="fill:${TV_COL[r.t.v]}"><title>${esc(r.p.name)}:${r.t.name}(攻撃スコア ${r.t.score.toFixed(1)}・副露率 ${r.t.fr.toFixed(1)}%・ダマ和了率 ${r.t.dm.toFixed(1)}%)</title></circle>`+
