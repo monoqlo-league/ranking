@@ -238,9 +238,10 @@ tr.acct .pname{color:var(--muted)}
 .tvchart .pt{cursor:pointer;stroke:var(--surface);stroke-width:1.5}
 .tvchart .pt:hover,.tvchart .pt.hit{stroke:var(--ink);stroke-width:2}
 .tvchart .pl{fill:var(--ink);font-size:11px;pointer-events:none}
-.tvchart .pl.dim,.tvchart .pt.dim{opacity:.15}
+.tvchart .pl.dim,.tvchart .pt.dim,.tvchart .ld.dim{opacity:.15}
+.tvchart .ld{stroke:var(--muted);stroke-width:.8;opacity:.6}
 .tvnote{font-size:12px;color:var(--muted);margin:4px 4px 0}
-@media (max-width:600px){.tvchart .pl{display:none}}
+@media (max-width:600px){.tvchart .pl,.tvchart .ld{display:none}}
 .tvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
 .tvcard{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--tc,var(--muted));border-radius:10px;padding:10px 12px;display:grid;gap:6px;align-content:start}
 .tvcard h3{margin:0;font-size:14px;font-weight:900;display:flex;justify-content:space-between;gap:8px}
@@ -841,7 +842,7 @@ async function renderTypes(){
   $("tvsub").textContent=rows.length?`${min}戦以上・詳細成績のある ${rows.length}人`:"";
   if(!rows.length){$("tvchart").innerHTML="";$("tvgrid").innerHTML=`<p class="empty">${SUMM_OK.has(view)?`この範囲には、型を出せる人(${min}戦以上・詳細成績あり)がいない。`:"詳細成績を読めなかった。"}</p>`;return}
   /* 図: 横=副露率、縦=攻撃スコア。境目の線を点線で引く */
-  const W=820,H=480,L=44,R=12,T=24,B=34;
+  const W=900,H=600,L=44,R=12,T=24,B=34;
   const fx=Math.max(50,Math.ceil(Math.max(...rows.map(r=>r.t.fr))/5)*5+2);
   const y0=Math.min(60,Math.floor(Math.min(...rows.map(r=>r.t.score))/5)*5-2),y1=Math.max(105,Math.ceil(Math.max(...rows.map(r=>r.t.score))/5)*5+2);
   const X=v=>L+(W-L-R)*v/fx,Y=v=>T+(H-T-B)*(1-(v-y0)/(y1-y0));
@@ -855,8 +856,9 @@ async function renderTypes(){
   for(const [a,b,n] of band) g+=`<text class="zl" x="${W-R-4}" y="${Y((Math.max(a,y0)+Math.min(b,y1))/2)+4}" text-anchor="end" style="fill:${TV_COL[n]}">${n}</text>`;
   for(const r of rows){const cx=X(r.t.fr),cy=Y(r.t.score),dim=hit(r)?"":" dim";
     g+=`<circle class="pt${dim}${q&&hit(r)?" hit":""}" data-i="${r.p.i}" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="5" style="fill:${TV_COL[r.t.v]}"><title>${esc(r.p.name)}:${r.t.name}(攻撃スコア ${r.t.score.toFixed(1)}・副露率 ${r.t.fr.toFixed(1)}%・ダマ和了率 ${r.t.dm.toFixed(1)}%)</title></circle>`+
-       `<text class="pl${dim}" x="${(cx+7).toFixed(1)}" y="${(cy+4).toFixed(1)}">${esc(r.p.name)}</text>`}
+       `<line class="ld${dim}" data-for="${r.p.i}"/><text class="pl${dim}" data-for="${r.p.i}" data-cx="${cx.toFixed(1)}" data-cy="${cy.toFixed(1)}" x="${(cx+7).toFixed(1)}" y="${(cy+4).toFixed(1)}">${esc(r.p.name)}</text>`}
   $("tvchart").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="攻撃スコアと副露率の図">${g}</svg><p class="tvnote">縦=攻撃スコア、横=副露率。点線が型の境目。点を押すとその人の成績が開く(狭い画面では名前を省き、点に触れると名前が出る)。</p>`;
+  placeLabels($("tvchart").querySelector("svg"),W,H,L,R,T,B);
   /* 型ごとの一覧 */
   let cards="";
   for(const v of TV_V) for(const h of TV_H){
@@ -864,6 +866,36 @@ async function renderTypes(){
     cards+=`<div class="tvcard" style="--tc:${TV_COL[v]}"><h3>${v+h}型<span>${L2.length}人</span></h3><ul>${L2.map(r=>`<li class="${hit(r)?"":"dim"}"><button type="button" class="pname" data-i="${r.p.i}">${esc(r.p.name)}</button><small>${r.t.score.toFixed(1)}</small></li>`).join("")}</ul></div>`;
   }
   $("tvgrid").innerHTML=cards;
+}
+/* 図の名前を、点やほかの名前と重ならない場所に置く。近くの候補(右・左・上・下・斜め)を順に試し、
+   空いていなければ少し離れた場所に置いて点と線でつなぐ。どこにも置けない名前は出さない(点に触れると出る) */
+function placeLabels(svg,W,H,L,R,T,B){
+  const texts=[...svg.querySelectorAll("text.pl")];
+  const pts=texts.map(t=>({t,x:+t.dataset.cx,y:+t.dataset.cy}));
+  const boxes=pts.map(p=>({x:p.x-6,y:p.y-6,w:12,h:12}));           // 点そのものもよける
+  for(const z of svg.querySelectorAll("text.zl,text.tk")){const b=z.getBBox();boxes.push({x:b.x-2,y:b.y,w:b.width+4,h:b.height})}   // 型の名前・目盛りもよける
+  const hit=(a,b)=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h;
+  const inside=a=>a.x>=L+2&&a.y>=T&&a.x+a.w<=W-R-2&&a.y+a.h<=H-B-2;
+  /* 混んでいない点から置くと、混んだ所の名前が置けずに残りやすい。混んでいる点から先に置く */
+  const crowd=p=>pts.filter(q=>Math.hypot(q.x-p.x,q.y-p.y)<40).length;
+  const order=[...pts].sort((a,b)=>crowd(b)-crowd(a));
+  for(const p of order){
+    const bb=p.t.getBBox(),w=bb.width+2,h=bb.height;
+    const cands=[];
+    for(const d of [8,18,30,44,60,80,100]){
+      cands.push([d,-h/2],[-d-w,-h/2],[-w/2,-d-h],[-w/2,d],[d*.7,-d*.7-h],[d*.7,d*.7],[-d*.7-w,-d*.7-h],[-d*.7-w,d*.7]);
+    }
+    let ok=null;
+    for(const [dx,dy] of cands){const a={x:p.x+dx,y:p.y+dy,w,h};if(inside(a)&&!boxes.some(b=>hit(a,b))){ok=[a,Math.hypot(dx,dy)];break}}
+    const ln=svg.querySelector(`line.ld[data-for="${p.t.dataset.for}"]`);
+    if(!ok){p.t.style.display="none";continue}
+    const [a,dist]=ok;boxes.push(a);
+    p.t.setAttribute("x",(a.x+1).toFixed(1));p.t.setAttribute("y",(a.y+h-3).toFixed(1));
+    if(dist>20&&ln){                                                  // 離れた名前は、点と線でつなぐ
+      const ex=Math.min(Math.max(p.x,a.x),a.x+a.w),ey=Math.min(Math.max(p.y,a.y),a.y+a.h);
+      ln.setAttribute("x1",p.x);ln.setAttribute("y1",p.y);ln.setAttribute("x2",ex.toFixed(1));ln.setAttribute("y2",ey.toFixed(1));
+    }
+  }
 }
 $("typeView").addEventListener("click",e=>{const b=e.target.closest(".pname,.pt");if(b&&b.dataset.i!=null)openVs(+b.dataset.i)});
 $("tvhelp").addEventListener("click",()=>{const box=$("tvhelpbox"),open=box.hidden;if(open&&!box.innerHTML)box.innerHTML=$("thelpbox").innerHTML;box.hidden=!open;$("tvhelp").setAttribute("aria-expanded",open)});
