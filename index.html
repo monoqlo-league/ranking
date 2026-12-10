@@ -220,6 +220,36 @@ tr.acct .pname{color:var(--muted)}
 .srt td.rank .acctmark{font-size:10px;padding:1px 4px}
 .banmark{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--surface);background:var(--minus);border-radius:4px;padding:1px 6px}
 .empty{padding:24px;text-align:center;color:var(--muted)}
+/* 打ち手の型の一覧(「打ち手の型」タブ) */
+.typeview{display:grid;gap:14px;min-width:0}
+.tvhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.tvhead h2{margin:0;font-size:18px;font-weight:900}
+.tvhead .tvsub{font-size:13px;color:var(--muted)}
+.tvscope{display:flex;gap:6px;margin-left:auto}
+.tvscope button{all:unset;cursor:pointer;padding:5px 12px;border:1px solid var(--line);border-radius:999px;font-size:13px;font-weight:700;color:var(--muted);background:var(--surface)}
+.tvscope button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.tvscope button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tvchart{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px}
+.tvchart svg{display:block;width:100%;height:auto}
+.tvchart .ax{stroke:var(--line);stroke-width:1}
+.tvchart .bd{stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4;opacity:.7}
+.tvchart .zl{fill:var(--muted);font-size:12px;font-weight:700}
+.tvchart .tk{fill:var(--muted);font-size:11px;font-family:"IBM Plex Mono",monospace}
+.tvchart .pt{cursor:pointer;stroke:var(--surface);stroke-width:1.5}
+.tvchart .pt:hover,.tvchart .pt.hit{stroke:var(--ink);stroke-width:2}
+.tvchart .pl{fill:var(--ink);font-size:11px;pointer-events:none}
+.tvchart .pl.dim,.tvchart .pt.dim{opacity:.15}
+.tvnote{font-size:12px;color:var(--muted);margin:4px 4px 0}
+@media (max-width:600px){.tvchart .pl{display:none}}
+.tvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.tvcard{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--tc,var(--muted));border-radius:10px;padding:10px 12px;display:grid;gap:6px;align-content:start}
+.tvcard h3{margin:0;font-size:14px;font-weight:900;display:flex;justify-content:space-between;gap:8px}
+.tvcard h3 span{font-size:12px;font-weight:500;color:var(--muted)}
+.tvcard ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 10px}
+.tvcard li{font-size:13px}
+.tvcard li.dim{opacity:.3}
+.tvcard .pname{font-weight:700}
+.tvcard small{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--muted);margin-left:3px}
 footer{font-size:12px;color:var(--muted)}
 .sedisclaimer{margin:14px 0 0;padding:8px 12px;border:1.5px dashed var(--accent);border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:700;line-height:1.6;text-align:center}
 /* 個人ランキングとチーム戦ランキングの行き来 */
@@ -252,12 +282,23 @@ footer{font-size:12px;color:var(--muted)}
   <div class="tabs" role="tablist" aria-label="表示するランキング">
     <button class="tab" role="tab" id="tabMonth" aria-selected="true">今月のランキング</button>
     <button class="tab" role="tab" id="tabTotal" aria-selected="false">通算ランキング</button>
+    <button class="tab" role="tab" id="tabType" aria-selected="false">打ち手の型</button>
   </div>
   <label class="past">過去のランキング
     <select id="month" aria-label="過去のランキングを選ぶ"></select>
   </label>
 </div>
-<div class="tablebox">
+<section class="typeview" id="typeView" hidden aria-labelledby="tvh">
+  <div class="tvhead">
+    <h2 id="tvh">打ち手の型</h2><button type="button" class="helpbtn" id="tvhelp" aria-expanded="false" aria-controls="tvhelpbox" aria-label="打ち手の型の説明" title="打ち手の型の説明">?</button>
+    <span class="tvsub" id="tvsub"></span>
+    <div class="tvscope" role="group" aria-label="範囲"><button type="button" id="tvTotal" aria-pressed="false">通算</button><button type="button" id="tvMonth" aria-pressed="false">今月</button></div>
+  </div>
+  <div class="helpbox" id="tvhelpbox" hidden></div>
+  <div class="tvchart" id="tvchart"></div>
+  <div class="tvgrid" id="tvgrid"></div>
+</section>
+<div class="tablebox" id="rankBox">
 <table>
 <thead><tr>
  <th style="text-align:center">順位</th><th class="l">プレイヤー</th>
@@ -438,10 +479,12 @@ function load(view){
   $("meta").innerHTML=(view==="total"?`<span>シーズン <b>${MONTHS.length}</b>(${ymLabel(MONTHS[MONTHS.length-1])}〜${ymLabel(latest)})</span>`:"")+
     `<span>集計期間 <b>${a.replace(/-/g,"/")} – ${b.replace(/-/g,"/")}</b></span><span>対局数 <b>${games.length}</b></span><span>参加者 <b>${D.length}</b>人</span>`+
     (view==="total"&&D.some(d=>d.few)?`<span>${TOTAL_MIN}戦未満の<b>${D.filter(d=>d.few).length}</b>人は表に出さない</span>`:"");
-  $("tabMonth").setAttribute("aria-selected",view===latest);
-  $("tabTotal").setAttribute("aria-selected",view==="total");
+  $("tabMonth").setAttribute("aria-selected",MODE==="rank"&&view===latest);
+  $("tabTotal").setAttribute("aria-selected",MODE==="rank"&&view==="total");
+  $("tabType").setAttribute("aria-selected",MODE==="type");
+  $("rankBox").hidden=MODE==="type";$("typeView").hidden=MODE!=="type";
   $("month").value=view==="total"?"":view;
-  try{history.replaceState(null,"",view===latest?location.pathname:"#"+view)}catch(e){}
+  try{history.replaceState(null,"",MODE==="type"?"#type-"+view:view===latest?location.pathname:"#"+view)}catch(e){}
   if(dlg.open)dlg.close();
   render();
 }
@@ -452,6 +495,7 @@ function prevChampion(view){
   return prev&&CHAMP.has(prev)?{ym:prev,id:CHAMP.get(prev)}:null;
 }
 function render(){
+  if(MODE==="type") renderTypes();
   const q=$("q").value.trim().toLowerCase();
   const champ=prevChampion(CUR),crown=d=>champ&&!d.ban&&!d.acct&&d.id===champ.id?`<span class="crown" title="前回(${ymLabel(champ.ym)})のチャンピオン">👑</span>`:"";
   let L=D.filter(d=>!d.few&&(!q||d.name.toLowerCase().includes(q)));
@@ -769,7 +813,8 @@ function playType(x){
   const score=ag*1.5+hj*2.0+(rc+fr)*0.5;
   const v=score>=90?"超攻撃":score>=85?"攻撃":score>=78?"バランス":score>72?"守備":"鉄壁";
   const base=fr>=30?"副露":fr<25?"面前":"";
-  return {name:v+(base?base+(dm>=15?"ダマ多用":""):"")+"型",score,fr,dm};
+  const h=base?base+(dm>=15?"ダマ多用":""):"";
+  return {name:v+h+"型",v,h,score,fr,dm};
 }
 function renderType(p){
   const el=$("dtype"),min=CUR==="total"?TYPE_MIN.total:TYPE_MIN.month;
@@ -781,6 +826,47 @@ function renderType(p){
   el.textContent=t.name;
   el.title=`攻撃スコア ${t.score.toFixed(1)}・副露率 ${t.fr.toFixed(1)}%・ダマ和了率 ${t.dm.toFixed(1)}%`;
 }
+/* 「打ち手の型」タブ: 表示中の範囲(月・通算)の全員の型を、図と型ごとの一覧で出す */
+let MODE="rank",TVSEQ=0;
+const TV_V=["超攻撃","攻撃","バランス","守備","鉄壁"],TV_H=["副露","副露ダマ多用","","面前","面前ダマ多用"];
+const TV_COL={"超攻撃":"var(--r4)","攻撃":"var(--r3)","バランス":"var(--muted)","守備":"var(--r2)","鉄壁":"var(--r1)"};
+async function renderTypes(){
+  const view=CUR,seq=++TVSEQ,min=view==="total"?TYPE_MIN.total:TYPE_MIN.month;
+  $("tvTotal").setAttribute("aria-pressed",view==="total");$("tvMonth").setAttribute("aria-pressed",view===MONTHS[0]);
+  $("tvh").textContent=view==="total"?"打ち手の型(通算)":`打ち手の型(${ymLabel(view)})`;
+  if(!SUMM_OK.has(view)){$("tvsub").textContent="詳細成績を読み込み中…";$("tvchart").innerHTML="";$("tvgrid").innerHTML="";
+    await summaryOf(view); if(seq!==TVSEQ||CUR!==view||MODE!=="type") return;}
+  const rows=D.filter(p=>!p.ban&&p.n>=min).map(p=>({p,t:playType(playerStat(p.id))})).filter(r=>r.t);
+  const q=$("q").value.trim().toLowerCase(),hit=r=>!q||r.p.name.toLowerCase().includes(q);
+  $("tvsub").textContent=rows.length?`${min}戦以上・詳細成績のある ${rows.length}人`:"";
+  if(!rows.length){$("tvchart").innerHTML="";$("tvgrid").innerHTML=`<p class="empty">${SUMM_OK.has(view)?`この範囲には、型を出せる人(${min}戦以上・詳細成績あり)がいない。`:"詳細成績を読めなかった。"}</p>`;return}
+  /* 図: 横=副露率、縦=攻撃スコア。境目の線を点線で引く */
+  const W=820,H=480,L=44,R=12,T=24,B=34;
+  const fx=Math.max(50,Math.ceil(Math.max(...rows.map(r=>r.t.fr))/5)*5+2);
+  const y0=Math.min(60,Math.floor(Math.min(...rows.map(r=>r.t.score))/5)*5-2),y1=Math.max(105,Math.ceil(Math.max(...rows.map(r=>r.t.score))/5)*5+2);
+  const X=v=>L+(W-L-R)*v/fx,Y=v=>T+(H-T-B)*(1-(v-y0)/(y1-y0));
+  let g=`<line class="ax" x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}"/><line class="ax" x1="${L}" y1="${T}" x2="${L}" y2="${H-B}"/>`;
+  for(let v=0;v<=fx;v+=10) g+=`<text class="tk" x="${X(v)}" y="${H-B+16}" text-anchor="middle">${v}%</text>`;
+  g+=`<text class="tk" x="${(L+W-R)/2}" y="${H-4}" text-anchor="middle">副露率 → </text>`;
+  for(const v of [25,30]) g+=`<line class="bd" x1="${X(v)}" y1="${T}" x2="${X(v)}" y2="${H-B}"/>`;
+  for(const v of [72,78,85,90]) g+=`<line class="bd" x1="${L}" y1="${Y(v)}" x2="${W-R}" y2="${Y(v)}"/><text class="tk" x="${L-4}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+  g+=`<text class="zl" x="${X(12.5)}" y="${T-8}" text-anchor="middle">面前</text><text class="zl" x="${X(27.5)}" y="${T-8}" text-anchor="middle">—</text><text class="zl" x="${X((30+fx)/2)}" y="${T-8}" text-anchor="middle">副露</text>`;
+  const band=[[90,y1,"超攻撃"],[85,90,"攻撃"],[78,85,"バランス"],[72,78,"守備"],[y0,72,"鉄壁"]];
+  for(const [a,b,n] of band) g+=`<text class="zl" x="${W-R-4}" y="${Y((Math.max(a,y0)+Math.min(b,y1))/2)+4}" text-anchor="end" style="fill:${TV_COL[n]}">${n}</text>`;
+  for(const r of rows){const cx=X(r.t.fr),cy=Y(r.t.score),dim=hit(r)?"":" dim";
+    g+=`<circle class="pt${dim}${q&&hit(r)?" hit":""}" data-i="${r.p.i}" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="5" style="fill:${TV_COL[r.t.v]}"><title>${esc(r.p.name)}:${r.t.name}(攻撃スコア ${r.t.score.toFixed(1)}・副露率 ${r.t.fr.toFixed(1)}%・ダマ和了率 ${r.t.dm.toFixed(1)}%)</title></circle>`+
+       `<text class="pl${dim}" x="${(cx+7).toFixed(1)}" y="${(cy+4).toFixed(1)}">${esc(r.p.name)}</text>`}
+  $("tvchart").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="攻撃スコアと副露率の図">${g}</svg><p class="tvnote">縦=攻撃スコア、横=副露率。点線が型の境目。点を押すとその人の成績が開く(狭い画面では名前を省き、点に触れると名前が出る)。</p>`;
+  /* 型ごとの一覧 */
+  let cards="";
+  for(const v of TV_V) for(const h of TV_H){
+    const L2=rows.filter(r=>r.t.v===v&&r.t.h===h).sort((a,b)=>b.t.score-a.t.score); if(!L2.length) continue;
+    cards+=`<div class="tvcard" style="--tc:${TV_COL[v]}"><h3>${v+h}型<span>${L2.length}人</span></h3><ul>${L2.map(r=>`<li class="${hit(r)?"":"dim"}"><button type="button" class="pname" data-i="${r.p.i}">${esc(r.p.name)}</button><small>${r.t.score.toFixed(1)}</small></li>`).join("")}</ul></div>`;
+  }
+  $("tvgrid").innerHTML=cards;
+}
+$("typeView").addEventListener("click",e=>{const b=e.target.closest(".pname,.pt");if(b&&b.dataset.i!=null)openVs(+b.dataset.i)});
+$("tvhelp").addEventListener("click",()=>{const box=$("tvhelpbox"),open=box.hidden;if(open&&!box.innerHTML)box.innerHTML=$("thelpbox").innerHTML;box.hidden=!open;$("tvhelp").setAttribute("aria-expanded",open)});
 function setTypeHelp(open){$("thelpbox").hidden=!open;$("thelp").setAttribute("aria-expanded",open);if(open){$("thelpbox").style.setProperty("--dhead-h",(document.querySelector("#dlg .dhead").offsetHeight+8)+"px");$("thelpbox").scrollIntoView({block:"start"})}}
 $("thelp").addEventListener("click",()=>setTypeHelp($("thelpbox").hidden));
 /* 相性表の説明の開閉 */
@@ -973,12 +1059,16 @@ function rebuild(){
     : await probeBackward();
   for(const [ym,g] of res) if(g) SEASONS.set(ym,g);
   if(!rebuild()){fail(BAD.length?`CSVを読めなかった: ${BAD.join("、")}`:`CSVが見つからない。データ用リポジトリ(${DATA_REPO})に 202609.csv のような「年4桁+月2桁.csv」の名前でCSVを置き、GitHub Pagesを有効にしてほしい。`);return}
-  const h=location.hash.slice(1);
+  let h=location.hash.slice(1);
+  if(h.startsWith("type-")){MODE="type";h=h.slice(5)}
   load(h==="total"||SEASONS.has(h)?h:MONTHS[0]);
   if(BAD.length) console.warn("読めなかったCSV:",BAD);
 })();
-$("tabMonth").addEventListener("click",()=>MONTHS.length&&load(MONTHS[0]));
-$("tabTotal").addEventListener("click",()=>MONTHS.length&&load("total"));
+$("tabMonth").addEventListener("click",()=>{MODE="rank";MONTHS.length&&load(MONTHS[0])});
+$("tabTotal").addEventListener("click",()=>{MODE="rank";MONTHS.length&&load("total")});
+$("tabType").addEventListener("click",()=>{MODE="type";MONTHS.length&&load(CUR||"total")});
+$("tvTotal").addEventListener("click",()=>load("total"));
+$("tvMonth").addEventListener("click",()=>load(MONTHS[0]));
 $("month").addEventListener("change",e=>e.target.value&&load(e.target.value));
 </script>
 
