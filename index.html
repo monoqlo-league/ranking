@@ -247,8 +247,7 @@ tr.acct .pname{color:var(--muted)}
 .tvchart .pl.dim,.tvchart .pt.dim,.tvchart .ld.dim{opacity:.15}
 .tvchart .ld{stroke:var(--muted);stroke-width:.8;opacity:.6}
 .tvnote{font-size:12px;color:var(--muted);margin:4px 4px 0}
-/* スマホでは図が縮むので、名前は図の中の大きさを上げて読めるようにし、常に出す */
-@media (max-width:600px){.tvchart .pl{font-size:21px}.tvchart .pl.on{font-size:24px}.tvchart .ld{stroke-width:1.2}}
+/* スマホでも名前は常に出す。大きさはPCと同じ */
 .tvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
 .tvcard{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--tc,var(--muted));border-radius:10px;padding:10px 12px;display:grid;gap:6px;align-content:start}
 .tvcard h3{margin:0;font-size:14px;font-weight:900;display:flex;justify-content:space-between;gap:8px}
