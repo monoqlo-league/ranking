@@ -541,7 +541,7 @@ function summaryTotal(){
 }
 /* 個人の詳細成績(いま表示している範囲(月・通算)の集計が読めていて、その人の分があるときだけ。無ければ null) */
 function playerStat(id){const M=SUMM_OK.get(CUR);return M&&M.get(id)||null}
-const STAT_NOTE="枠が青い項目は、その項目のランキングで上位1割に入っているもの。枠が赤い項目は、下位1割に入っているもの(順位の付く人の中で。BAN・アカ変・10戦未満・値の無い人は数えない)。項目を押すと、その項目のランキングが下に出る(10戦未満のプレイヤーは出さない。和了役一覧は、役ごとの和了回数が出る)。和了率・放銃率・副露率・立直率は、局数に対する割合。立直成功率・立直後放銃率は、立直の回数に対する割合。ツモ率・ロン率・面前和了率・副露和了率は、和了の回数に対する割合。最大連続ラス回避数・最大連続トップ回数・最大連続ラス回数は、対局記録を終局時刻の順に並べて、続けて4位以外・1位・4位だった最長の回数(最大連続ラス回数のランキングは多い順。少ない人ほど良いとして枠の色を付ける)(通算は月をまたいで数える)。最高スコア・最低スコアは、終局時の持ち点のうち、いちばん大きいもの・小さいもの(最低スコアのランキングは高い順)。ドラの平均枚数は、和了1回あたりの枚数(総ドラは、表ドラ・裏ドラ・赤ドラの合計)。副露率は、副露した局の割合(1局に何回鳴いても1回)。";
+const STAT_NOTE="枠が青い項目は、その項目のランキングで上位1割に入っているもの。枠が赤い項目は、下位1割に入っているもの(順位の付く人の中で。BAN・アカ変・10戦未満・値の無い人は数えない)。項目を押すと、その項目のランキングが下に出る(10戦未満のプレイヤーは出さない。和了役一覧は、役ごとの和了回数が出る)。和了率・放銃率・副露率・立直率は、局数に対する割合。立直成功率・立直後放銃率は、立直の回数に対する割合。ツモ率・ロン率・面前和了率・副露和了率は、和了の回数に対する割合。ダマ和了率は、和了のうち立直も副露もしていない和了の割合。最大連続ラス回避数・最大連続トップ回数・最大連続ラス回数は、対局記録を終局時刻の順に並べて、続けて4位以外・1位・4位だった最長の回数(最大連続ラス回数のランキングは多い順。少ない人ほど良いとして枠の色を付ける)(通算は月をまたいで数える)。最高スコア・最低スコアは、終局時の持ち点のうち、いちばん大きいもの・小さいもの(最低スコアのランキングは高い順)。ドラの平均枚数は、和了1回あたりの枚数(総ドラは、表ドラ・裏ドラ・赤ドラの合計)。副露率は、副露した局の割合(1局に何回鳴いても1回)。";
 /* 詳細成績の項目。val=並べ替えに使う値(出せないときは null)、show=表示、sub=もとの件数、asc=ランキングで小さいほうを上にする */
 const ratio=(a,b)=>b?a/b:null;
 const avg2=(a,b,u)=>b?(a/b).toFixed(2)+u:"—";
@@ -556,6 +556,7 @@ const STAT_DEFS=[
   {k:"tsumo",label:"ツモ率",val:x=>ratio(x.tsumo,x.agari),show:x=>pct(x.tsumo,x.agari),sub:x=>`${x.tsumo}回 / 和了${x.agari}回`},
   {k:"ron",label:"ロン率",val:x=>ratio(x.ron,x.agari),show:x=>pct(x.ron,x.agari),sub:x=>`${x.ron}回 / 和了${x.agari}回`},
   {k:"menzen",label:"面前和了率",val:x=>ratio(x.agari-x.furoWin,x.agari),show:x=>pct(x.agari-x.furoWin,x.agari),sub:x=>`${x.agari-x.furoWin}回 / 和了${x.agari}回`},
+  {k:"dama",label:"ダマ和了率",val:x=>ratio(x.dama,x.agari),show:x=>pct(x.dama,x.agari),sub:x=>`${x.dama}回 / 和了${x.agari}回`},
   {k:"furoWin",label:"副露和了率",val:x=>ratio(x.furoWin,x.agari),show:x=>pct(x.furoWin,x.agari),sub:x=>`${x.furoWin}回 / 和了${x.agari}回`},
   {k:"turn",label:"平均立直巡目",val:x=>ratio(x.riichiTurns,x.riichi),show:x=>avg2(x.riichiTurns,x.riichi,"巡"),sub:x=>`立直${x.riichi}回`,asc:true,word:"早い順"},
   {k:"agariTurn",label:"平均和了巡目",val:x=>ratio(x.agariTurns,x.agari),show:x=>avg2(x.agariTurns,x.agari,"巡"),sub:x=>`和了${x.agari}回`,asc:true,word:"早い順"},
