@@ -352,8 +352,8 @@ footer{font-size:12px;color:var(--muted)}
       <ul style="margin-top:6px">
         <li>和了率・放銃率・立直率・副露率は、局数に対する割合を % の数字のまま使う(和了率 22% なら 22 × 1.5 = 33)。</li>
         <li>ダマ和了率は、和了のうち立直も副露もしていない和了の割合。</li>
-        <li>境目の数字は固定(リーグの平均で動く相対評価ではない)。</li>
-        <li>この計算式と境目は SE がAIと相談して決めた。</li>
+        <li>境界の数字は固定(リーグの平均で動く相対評価ではない)。</li>
+        <li>この計算式と境界はSEがAIと相談して決めた。</li>
       </ul>
       <h4>表示する人</h4>
       <ul>
@@ -847,7 +847,7 @@ async function renderTypes(){
   const q=$("q").value.trim().toLowerCase(),hit=r=>!q||r.p.name.toLowerCase().includes(q);
   $("tvsub").textContent=rows.length?`${min}戦以上・詳細成績のある ${rows.length}人`:"";
   if(!rows.length){$("tvchart").innerHTML="";$("tvgrid").innerHTML=`<p class="empty">${SUMM_OK.has(view)?`この範囲には、型を出せる人(${min}戦以上・詳細成績あり)がいない。`:"詳細成績を読めなかった。"}</p>`;return}
-  /* 図: 横=副露率、縦=攻撃スコア。境目の線を点線で引く */
+  /* 図: 横=副露率、縦=攻撃スコア。境界の線を点線で引く */
   const W=900,H=600,L=44,R=12,T=24,B=34;
   /* 目盛りは均等にしない。5刻みの区間ごとに、そこにいる人数に応じて幅を配る(人がいない区間も少しは残す)。
      範囲は、その時の全員が収まる5刻みの幅。月や人が変われば、範囲も目盛りの幅も毎回計算し直す */
@@ -870,7 +870,7 @@ async function renderTypes(){
   for(const r of rows){const cx=X(r.t.fr),cy=Y(r.t.score),dim=hit(r)?"":" dim";
     g+=`<circle class="pt${dim}${q&&hit(r)?" hit":""}" data-i="${r.p.i}" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="5" style="fill:${TV_COL[r.t.v]}"><title>${esc(r.p.name)}:${r.t.name}(攻撃スコア ${r.t.score.toFixed(1)}・副露率 ${r.t.fr.toFixed(1)}%・ダマ和了率 ${r.t.dm.toFixed(1)}%)</title></circle>`+
        `<line class="ld${dim}" data-for="${r.p.i}"/><text class="pl${dim}" data-for="${r.p.i}" data-cx="${cx.toFixed(1)}" data-cy="${cy.toFixed(1)}" x="${(cx+7).toFixed(1)}" y="${(cy+4).toFixed(1)}">${esc(r.p.name)}</text>`}
-  $("tvchart").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="攻撃スコアと副露率の図">${g}</svg><p class="tvnote">縦=攻撃スコア、横=副露率。点線が型の境目。人の多い範囲を広げ、少ない範囲を縮めているので、目盛りの間隔は均等ではない。範囲と間隔は表示中の人から毎回計算する。点か名前(下の一覧の名前も)に重ねると、同じ人の点と名前が強調される。押すとその人の成績が開く。スマホでは1回目のタップで強調、2回目で成績が開く(狭い画面では図の名前を省き、強調した人だけ名前を出す)。</p>`;
+  $("tvchart").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="攻撃スコアと副露率の図">${g}</svg><p class="tvnote">縦=攻撃スコア、横=副露率。点線が型の境界。人の多い範囲を広げ、少ない範囲を縮めているので、目盛りの間隔は均等ではない。範囲と間隔は表示中の人から毎回計算する。点か名前(下の一覧の名前も)に重ねると、同じ人の点と名前が強調される。押すとその人の成績が開く。スマホでは1回目のタップで強調、2回目で成績が開く(狭い画面では図の名前を省き、強調した人だけ名前を出す)。</p>`;
   placeLabels($("tvchart").querySelector("svg"),W,H,L,R,T,B);
   /* 型ごとの一覧 */
   let cards="";
