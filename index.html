@@ -352,7 +352,7 @@ footer{font-size:12px;color:var(--muted)}
       <ul>
         <li>月のランキングでは、その月に <b>10戦以上</b> 打った人に表示する。</li>
         <li>通算では、<b>50戦以上</b> 打った人に表示する。</li>
-        <li>計算に使うのは、詳細成績(牌譜の集計)がある対局だけ。BANのプレイヤーには表示しない。</li>
+        <li>計算に使うのは、詳細成績(牌譜の集計)がある対局だけ。BANのプレイヤーと、通算でのアカ変(アカウントを変更した人の元のアカウント)には表示しない。</li>
       </ul>
     </div>
     <section class="awards" aria-labelledby="awh">
@@ -819,7 +819,7 @@ function playType(x){
 function renderType(p){
   const el=$("dtype"),min=CUR==="total"?TYPE_MIN.total:TYPE_MIN.month;
   el.className="dtype";el.removeAttribute("title");
-  if(p.ban){el.textContent="";return}
+  if(p.ban||p.acct){el.textContent="";return}
   if(p.n<min){el.className="dtype none";el.textContent=`型は${min}戦以上で表示`;return}
   const t=playType(playerStat(p.id));
   if(!t){el.className="dtype none";el.textContent=SUMM_OK.has(CUR)?"型は詳細成績がある月だけ":"";return}
@@ -836,7 +836,7 @@ async function renderTypes(){
   $("tvh").textContent=view==="total"?"打ち手の型(通算)":`打ち手の型(${ymLabel(view)})`;
   if(!SUMM_OK.has(view)){$("tvsub").textContent="詳細成績を読み込み中…";$("tvchart").innerHTML="";$("tvgrid").innerHTML="";
     await summaryOf(view); if(seq!==TVSEQ||CUR!==view||MODE!=="type") return;}
-  const rows=D.filter(p=>!p.ban&&p.n>=min).map(p=>({p,t:playType(playerStat(p.id))})).filter(r=>r.t);
+  const rows=D.filter(p=>!p.ban&&!p.acct&&p.n>=min).map(p=>({p,t:playType(playerStat(p.id))})).filter(r=>r.t);
   const q=$("q").value.trim().toLowerCase(),hit=r=>!q||r.p.name.toLowerCase().includes(q);
   $("tvsub").textContent=rows.length?`${min}戦以上・詳細成績のある ${rows.length}人`:"";
   if(!rows.length){$("tvchart").innerHTML="";$("tvgrid").innerHTML=`<p class="empty">${SUMM_OK.has(view)?`この範囲には、型を出せる人(${min}戦以上・詳細成績あり)がいない。`:"詳細成績を読めなかった。"}</p>`;return}
