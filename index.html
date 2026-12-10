@@ -541,7 +541,7 @@ function summaryTotal(){
 }
 /* 個人の詳細成績(いま表示している範囲(月・通算)の集計が読めていて、その人の分があるときだけ。無ければ null) */
 function playerStat(id){const M=SUMM_OK.get(CUR);return M&&M.get(id)||null}
-const STAT_NOTE="枠が青い項目は、その項目のランキングで上位1割に入っているもの。枠が赤い項目は、下位1割に入っているもの(順位の付く人の中で。BAN・アカ変・10戦未満・値の無い人は数えない)。項目を押すと、その項目のランキングが下に出る(10戦未満のプレイヤーは出さない。和了役一覧は、役ごとの和了回数が出る)。和了率・放銃率・副露率・立直率は、局数に対する割合。立直成功率・立直後放銃率は、立直の回数に対する割合。ツモ率・ロン率・面前和了率・副露和了率は、和了の回数に対する割合。最大連続ラス回避数・最大連続トップ回数・最大連続ラス回数は、対局記録を終局時刻の順に並べて、続けて4位以外・1位・4位だった最長の回数(最大連続ラス回数のランキングは少ない順)(通算は月をまたいで数える)。最高スコア・最低スコアは、終局時の持ち点のうち、いちばん大きいもの・小さいもの(最低スコアのランキングは高い順)。ドラの平均枚数は、和了1回あたりの枚数(総ドラは、表ドラ・裏ドラ・赤ドラの合計)。副露率は、副露した局の割合(1局に何回鳴いても1回)。";
+const STAT_NOTE="枠が青い項目は、その項目のランキングで上位1割に入っているもの。枠が赤い項目は、下位1割に入っているもの(順位の付く人の中で。BAN・アカ変・10戦未満・値の無い人は数えない)。項目を押すと、その項目のランキングが下に出る(10戦未満のプレイヤーは出さない。和了役一覧は、役ごとの和了回数が出る)。和了率・放銃率・副露率・立直率は、局数に対する割合。立直成功率・立直後放銃率は、立直の回数に対する割合。ツモ率・ロン率・面前和了率・副露和了率は、和了の回数に対する割合。最大連続ラス回避数・最大連続トップ回数・最大連続ラス回数は、対局記録を終局時刻の順に並べて、続けて4位以外・1位・4位だった最長の回数(最大連続ラス回数のランキングは多い順。少ない人ほど良いとして枠の色を付ける)(通算は月をまたいで数える)。最高スコア・最低スコアは、終局時の持ち点のうち、いちばん大きいもの・小さいもの(最低スコアのランキングは高い順)。ドラの平均枚数は、和了1回あたりの枚数(総ドラは、表ドラ・裏ドラ・赤ドラの合計)。副露率は、副露した局の割合(1局に何回鳴いても1回)。";
 /* 詳細成績の項目。val=並べ替えに使う値(出せないときは null)、show=表示、sub=もとの件数、asc=ランキングで小さいほうを上にする */
 const ratio=(a,b)=>b?a/b:null;
 const avg2=(a,b,u)=>b?(a/b).toFixed(2)+u:"—";
@@ -564,7 +564,7 @@ const STAT_DEFS=[
   {k:"minScore",label:"最低スコア",val:x=>x.minScore,show:x=>x.minScore!=null?(x.minScore<0?"−":"")+comma(Math.abs(x.minScore))+"点":"—",sub:x=>"終局時の持ち点",nosub:true},      // nosub=ランキングに件数の列を出さない(全員同じ文字になるため)
   {k:"avoidRun",label:"最大連続ラス回避数",val:x=>x.avoidRun,show:x=>x.avoidRun!=null?x.avoidRun+"回":"—",sub:x=>"続けて4位以外",nosub:true},
   {k:"topRun",label:"最大連続トップ回数",val:x=>x.topRun,show:x=>x.topRun!=null?x.topRun+"回":"—",sub:x=>"続けて1位",nosub:true},
-  {k:"lastRun",label:"最大連続ラス回数",val:x=>x.lastRun,show:x=>x.lastRun!=null?x.lastRun+"回":"—",sub:x=>"続けて4位",nosub:true,asc:true,word:"少ない順"},
+  {k:"lastRun",label:"最大連続ラス回数",val:x=>x.lastRun,show:x=>x.lastRun!=null?x.lastRun+"回":"—",sub:x=>"続けて4位",nosub:true,asc:true,listAsc:false,word:"多い順"},
   {k:"renchan",label:"最大連荘数",val:x=>x.renchan,show:x=>x.renchan!=null?x.renchan+"連荘":"—",sub:x=>`${x.hands}局`},
   {k:"dora",label:"和了平均表ドラ枚数",val:x=>ratio(x.dora,x.agari),show:x=>avg2(x.dora,x.agari,"枚"),sub:x=>`${x.dora}枚 / 和了${x.agari}回`},
   {k:"aka",label:"和了平均赤ドラ枚数",val:x=>ratio(x.aka,x.agari),show:x=>avg2(x.aka,x.agari,"枚"),sub:x=>`${x.aka}枚 / 和了${x.agari}回`},
@@ -607,7 +607,8 @@ function statRanking(key){
   const d=STAT_DEFS.find(x=>x.k===key); if(!d)return "";
   const rows=D.filter(p=>p.n>=TOTAL_MIN).map(p=>({name:p.name,i:p.i,ban:p.ban,acct:p.acct,few:p.few,me:p.i===VSP,x:playerStat(p.id)})).filter(r=>r.x).map(r=>({...r,v:d.val(r.x)}));
   const byName=(a,b)=>a.name.localeCompare(b.name,"ja");
-  const has=rows.filter(r=>r.v!=null&&!r.ban&&!r.acct&&!r.few).sort((a,b)=>(d.asc?a.v-b.v:b.v-a.v)||byName(a,b)),none=rows.filter(r=>r.v==null&&!r.ban&&!r.acct&&!r.few).sort(byName),few=rows.filter(r=>r.few&&!r.ban&&!r.acct).sort((a,b)=>a.v==null?1:b.v==null?-1:(d.asc?a.v-b.v:b.v-a.v)||byName(a,b)),acct=rows.filter(r=>r.acct).sort(byName),ban=rows.filter(r=>r.ban).sort(byName);
+  const up=d.listAsc!=null?d.listAsc:d.asc;   // 表の並び(listAsc があればそちら。青枠・赤枠の良し悪しは asc で決める)
+  const has=rows.filter(r=>r.v!=null&&!r.ban&&!r.acct&&!r.few).sort((a,b)=>(up?a.v-b.v:b.v-a.v)||byName(a,b)),none=rows.filter(r=>r.v==null&&!r.ban&&!r.acct&&!r.few).sort(byName),few=rows.filter(r=>r.few&&!r.ban&&!r.acct).sort((a,b)=>a.v==null?1:b.v==null?-1:(d.asc?a.v-b.v:b.v-a.v)||byName(a,b)),acct=rows.filter(r=>r.acct).sort(byName),ban=rows.filter(r=>r.ban).sort(byName);
   const same=(a,b)=>d.show(a.x)===d.show(b.x)&&Math.abs(a.v-b.v)<1e-12;
   let rank=0;
   const tr=(r,rk)=>`<tr class="${r.me?"me":""}"><td class="rank">${rk}</td><td class="l"><button type="button" class="pname" data-i="${r.i}">${esc(r.name)}</button></td><td class="num v">${d.show(r.x)}${d.nosub?"":`<small>${d.sub(r.x)}</small>`}</td>${d.nosub?"":`<td class="num c">${d.sub(r.x)}</td>`}</tr>`;
