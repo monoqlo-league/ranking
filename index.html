@@ -343,8 +343,9 @@ footer{font-size:12px;color:var(--muted)}
       <table class="tt"><tbody>
         <tr><th>副露</th><td>副露率 33% 以上。よく鳴いて手を進める。</td></tr>
         <tr><th>副露ダマ多用</th><td>副露率 33% 以上で、ダマ和了率 15% 以上。鳴きが多く、面前のときも立直せずダマで和了ることが多い。</td></tr>
-        <tr><th>面前</th><td>副露率 33% 未満。鳴かずに面前で手を作る。</td></tr>
-        <tr><th>面前ダマ多用</th><td>副露率 33% 未満で、ダマ和了率 15% 以上。面前で、立直せずダマで和了ることが多い。</td></tr>
+        <tr><th>面前</th><td>副露率 30% 未満。鳴かずに面前で手を作る。</td></tr>
+        <tr><th>面前ダマ多用</th><td>副露率 30% 未満で、ダマ和了率 15% 以上。面前で、立直せずダマで和了ることが多い。</td></tr>
+        <tr><th>(付けない)</th><td>副露率 30〜33%。鳴きは平均的なので、縦軸だけで「攻撃型」「バランス型」のように呼ぶ。</td></tr>
               </tbody></table>
       <h4>分類のしかた(計算式)</h4>
       <div class="fx">攻撃スコア = 和了率 × 1.5 + 放銃率 × 2.0 + (立直率 + 副露率) × 0.5</div>
@@ -818,7 +819,7 @@ function playType(x){
   const pc=(a,b)=>a/b*100,ag=pc(x.agari,x.hands),hj=pc(x.houju,x.hands),rc=pc(x.riichi,x.hands),fr=pc(x.furo,x.hands),dm=pc(x.dama,x.agari);
   const score=ag*1.5+hj*2.0+(rc+fr)*0.5;
   const v=score>=93?"超攻撃":score>=85?"攻撃":score>=80?"バランス":score>72?"守備":"鉄壁";
-  const base=fr>=33?"副露":"面前";
+  const base=fr>=33?"副露":fr<30?"面前":"";
   const h=base?base+(dm>=15?"ダマ多用":""):"";
   return {name:v+h+"型",v,h,score,fr,dm};
 }
@@ -857,19 +858,19 @@ async function renderTypes(){
   for(let v=x0;v<=fx;v+=5){const px=X(v);g+=`<line class="gm" x1="${px}" y1="${H-B}" x2="${px}" y2="${H-B+4}"/>`;
     if(px-lastX>=30){g+=`<text class="tk" x="${px}" y="${H-B+16}" text-anchor="middle">${v}%</text>`;lastX=px}}
   g+=`<text class="tk" x="${(L+W-R)/2}" y="${H-4}" text-anchor="middle">副露率 →</text>`;
-  for(const v of [33]) if(v>x0&&v<fx) g+=`<line class="bd" x1="${X(v)}" y1="${T}" x2="${X(v)}" y2="${H-B}"/>`;
+  for(const v of [30,33]) if(v>x0&&v<fx) g+=`<line class="bd" x1="${X(v)}" y1="${T}" x2="${X(v)}" y2="${H-B}"/>`;
   const yl=[];
   for(const v of [72,80,85,93]) if(v>y0&&v<y1){g+=`<line class="bd" x1="${L}" y1="${Y(v)}" x2="${W-R}" y2="${Y(v)}"/>`;yl.push(v)}
   for(let v=y0;v<=y1;v+=5){g+=`<line class="gm" x1="${L-4}" y1="${Y(v)}" x2="${L}" y2="${Y(v)}"/>`;if(!yl.some(u=>Math.abs(Y(u)-Y(v))<14))yl.push(v)}
   for(const v of yl) g+=`<text class="tk" x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
   const zx=(a,b,n)=>{a=Math.max(a,x0);b=Math.min(b,fx);return a<b?`<text class="zl" x="${(X(a)+X(b))/2}" y="${T-8}" text-anchor="middle">${n}</text>`:""};
-  g+=zx(0,33,"面前")+zx(33,100,"副露");
+  g+=zx(0,30,"面前")+zx(30,33,"—")+zx(33,100,"副露");
   const band=[[93,999,"超攻撃"],[85,93,"攻撃"],[80,85,"バランス"],[72,80,"守備"],[-999,72,"鉄壁"]];
   for(const [a,b,n] of band){const lo=Math.max(a,y0),hi=Math.min(b,y1);if(lo<hi)g+=`<text class="zl" x="${W-R-4}" y="${(Y(lo)+Y(hi))/2+4}" text-anchor="end" style="fill:${TV_COL[n]}">${n}</text>`}
   for(const r of rows){const cx=X(r.t.fr),cy=Y(r.t.score),dim=hit(r)?"":" dim";
     g+=`<circle class="pt${dim}${q&&hit(r)?" hit":""}" data-i="${r.p.i}" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="5" style="fill:${TV_COL[r.t.v]}"><title>${esc(r.p.name)}:${r.t.name}(攻撃スコア ${r.t.score.toFixed(1)}・副露率 ${r.t.fr.toFixed(1)}%・ダマ和了率 ${r.t.dm.toFixed(1)}%)</title></circle>`+
        `<line class="ld${dim}" data-for="${r.p.i}"/><text class="pl${dim}" data-for="${r.p.i}" data-cx="${cx.toFixed(1)}" data-cy="${cy.toFixed(1)}" x="${(cx+7).toFixed(1)}" y="${(cy+4).toFixed(1)}">${esc(r.p.name)}</text>`}
-  $("tvchart").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="攻撃スコアと副露率の図">${g}</svg><p class="tvnote">縦=攻撃スコア、横=副露率。点線が型の境界(副露率 33%)。人の多い範囲を広げ、少ない範囲を縮めているので、目盛りの間隔は均等ではない。範囲と間隔は表示中の人から毎回計算する。点か名前(下の一覧の名前も)に重ねると、同じ人の点と名前が強調される。押すとその人の成績が開く。スマホでは1回目のタップで強調、2回目で成績が開く(狭い画面では図の名前を省き、強調した人だけ名前を出す)。</p>`;
+  $("tvchart").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="攻撃スコアと副露率の図">${g}</svg><p class="tvnote">縦=攻撃スコア、横=副露率。点線が型の境界(副露率 30%・33%)。人の多い範囲を広げ、少ない範囲を縮めているので、目盛りの間隔は均等ではない。範囲と間隔は表示中の人から毎回計算する。点か名前(下の一覧の名前も)に重ねると、同じ人の点と名前が強調される。押すとその人の成績が開く。スマホでは1回目のタップで強調、2回目で成績が開く(狭い画面では図の名前を省き、強調した人だけ名前を出す)。</p>`;
   placeLabels($("tvchart").querySelector("svg"),W,H,L,R,T,B);
   /* 型ごとの一覧 */
   let cards="";
