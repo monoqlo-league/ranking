@@ -81,7 +81,7 @@ tr.top td{background:color-mix(in srgb,var(--accent-soft) 55%,transparent)}
 .pname:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
 dialog{border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);padding:0;width:min(760px,calc(100vw - 32px));max-height:calc(100dvh - 48px)}
 dialog::backdrop{background:rgba(10,20,15,.45)}
-.dhead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:20px 20px 12px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--surface);z-index:1}
+.dhead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:20px 20px 12px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--surface);z-index:5}
 .dhead h2{margin:0;font-size:22px;font-weight:900;line-height:1.3;word-break:break-all}
 .dnrow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
 .dtype{font-size:15px;font-weight:700;color:var(--accent);line-height:1.3}
@@ -89,6 +89,7 @@ dialog::backdrop{background:rgba(10,20,15,.45)}
 .helpbox table.tt{border-collapse:collapse;width:100%;font-size:12.5px;margin:2px 0}
 .helpbox table.tt th,.helpbox table.tt td{border:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
 .helpbox table.tt th{background:var(--surface);font-weight:700;white-space:nowrap}
+.helpbox table.tt th{position:static}   /* 全体の固定見出し(th)の指定を外す。ダイアログの上端に重ならないように */
 .helpbox table.tt td{white-space:normal;overflow-wrap:anywhere}
 .helpbox table.tt{table-layout:auto;min-width:0}
 #thelpbox{scroll-margin-top:var(--dhead-h,140px)}
