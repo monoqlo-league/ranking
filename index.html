@@ -289,7 +289,7 @@ footer{font-size:12px;color:var(--muted)}
   <div class="tabs" role="tablist" aria-label="表示するランキング">
     <button class="tab" role="tab" id="tabMonth" aria-selected="true">今月のランキング</button>
     <button class="tab" role="tab" id="tabTotal" aria-selected="false">通算ランキング</button>
-    <button class="tab" role="tab" id="tabType" aria-selected="false">打ち手の型</button>
+    <button class="tab" role="tab" id="tabType" aria-selected="false">プレイヤースタイル</button>
   </div>
   <label class="past">過去のランキング
     <select id="month" aria-label="過去のランキングを選ぶ"></select>
@@ -297,7 +297,7 @@ footer{font-size:12px;color:var(--muted)}
 </div>
 <section class="typeview" id="typeView" hidden aria-labelledby="tvh">
   <div class="tvhead">
-    <h2 id="tvh">打ち手の型</h2><button type="button" class="helpbtn" id="tvhelp" aria-expanded="false" aria-controls="tvhelpbox" aria-label="打ち手の型の説明" title="打ち手の型の説明">?</button>
+    <h2 id="tvh">プレイヤースタイル</h2><button type="button" class="helpbtn" id="tvhelp" aria-expanded="false" aria-controls="tvhelpbox" aria-label="プレイヤースタイルの説明" title="プレイヤースタイルの説明">?</button>
     <span class="tvsub" id="tvsub"></span>
     <div class="tvscope" role="group" aria-label="範囲"><button type="button" id="tvTotal" aria-pressed="false">通算</button><button type="button" id="tvMonth" aria-pressed="false">今月</button></div>
   </div>
@@ -327,7 +327,7 @@ footer{font-size:12px;color:var(--muted)}
 </div>
 
 <dialog id="dlg" aria-labelledby="dname">
-  <div class="dhead"><div><div class="dscope" id="dscope"></div><div class="dnrow"><h2 id="dname"></h2><span class="dtype" id="dtype"></span><button type="button" class="helpbtn" id="thelp" aria-expanded="false" aria-controls="thelpbox" aria-label="打ち手の型の説明" title="打ち手の型の説明">?</button></div><div class="dsub" id="dsub"></div></div><button class="close" id="dclose" aria-label="閉じる">×</button></div>
+  <div class="dhead"><div><div class="dscope" id="dscope"></div><div class="dnrow"><h2 id="dname"></h2><span class="dtype" id="dtype"></span><button type="button" class="helpbtn" id="thelp" aria-expanded="false" aria-controls="thelpbox" aria-label="プレイヤースタイルの説明" title="プレイヤースタイルの説明">?</button></div><div class="dsub" id="dsub"></div></div><button class="close" id="dclose" aria-label="閉じる">×</button></div>
   <div class="dbody">
     <div class="helpbox" id="thelpbox" hidden>
       <p>名前の横の「型」は、詳細成績(牌譜の集計)から、このプレイヤーの打ち方を<b>攻め・守り(縦軸)</b>と<b>鳴き・ダマ(横軸)</b>の2つで分けたもの。2つをつなげて「攻撃副露型」「守備面前ダマ多用型」のように呼ぶ。</p>
@@ -840,7 +840,7 @@ const TV_COL={"超攻撃":"var(--r4)","攻撃":"var(--r3)","バランス":"var(-
 async function renderTypes(){
   const view=CUR,seq=++TVSEQ,min=view==="total"?TYPE_MIN.total:TYPE_MIN.month;
   $("tvTotal").setAttribute("aria-pressed",view==="total");$("tvMonth").setAttribute("aria-pressed",view===MONTHS[0]);
-  $("tvh").textContent=view==="total"?"打ち手の型(通算)":`打ち手の型(${ymLabel(view)})`;
+  $("tvh").textContent=view==="total"?"プレイヤースタイル(通算)":`プレイヤースタイル(${ymLabel(view)})`;
   if(!SUMM_OK.has(view)){$("tvsub").textContent="詳細成績を読み込み中…";$("tvchart").innerHTML="";$("tvgrid").innerHTML="";
     await summaryOf(view); if(seq!==TVSEQ||CUR!==view||MODE!=="type") return;}
   const rows=D.filter(p=>!p.ban&&!p.acct&&p.n>=min).map(p=>({p,t:playType(playerStat(p.id))})).filter(r=>r.t);
