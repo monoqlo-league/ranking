@@ -533,13 +533,11 @@ $("q").addEventListener("input",render);
 /* 件数として読む列(ここに無い列は、和了役の回数として扱う) */
 const SUM_COL={hands:"局数",agari:"和了数",agariPts:"和了点合計",agariTurns:"和了巡目合計",tsumo:"ツモ和了",ron:"ロン和了",dama:"ダマ和了",yakuman:"役満和了",
   dora:"ドラ",aka:"赤ドラ",ura:"裏ドラ",houju:"放銃数",houjuPts:"放銃点合計",riichiDeal:"立直後放銃",sengen:"宣言牌放銃",riichi:"立直数",riichiTurns:"立直巡目合計",
-  riichiWin:"立直和了",first:"先制立直",chase:"追っかけ立直",furo:"副露局数",furoWin:"副露和了",furoCount:"副露回数",
-  bigUraWin:"裏3以上和了",bigUraDeal:"裏3以上放銃",oyaKaburi:"4翻以上親被り"};   // 最後の3列は拡張機能 v1.2.0 から(それより前のCSVには無い)
-const NEW_COLS=["bigUraWin","bigUraDeal","oyaKaburi"];
+  riichiWin:"立直和了",first:"先制立直",chase:"追っかけ立直",furo:"副露局数",furoWin:"副露和了",furoCount:"副露回数"};
 const MAX_COL={renchan:"最大連荘数"};                                         // 足さずに、いちばん大きい値を取る列
 const SKIP_COL=new Set(["ゲームID","名前","内部ID","和了点平均","和了巡目平均","放銃点平均","立直巡目平均","最高和了点"]);   // 使わない列(平均は、合計から計算し直す)
 /* maxScore=最高スコア、minScore=最低スコア。終局時の持ち点のうち、いちばん大きい値・小さい値。これだけは summary ではなく、対局記録(牌譜履歴の「N位PT」)から取る */
-const SUM_KEYS=[...Object.keys(SUM_COL),"newG"],MAX_KEYS=[...Object.keys(MAX_COL),"maxScore","avoidRun","topRun","lastRun"],MIN_KEYS=["minScore"];
+const SUM_KEYS=Object.keys(SUM_COL),MAX_KEYS=[...Object.keys(MAX_COL),"maxScore","avoidRun","topRun","lastRun"],MIN_KEYS=["minScore"];
 const emptyStat=()=>({games:0,...Object.fromEntries(SUM_KEYS.map(k=>[k,0])),...Object.fromEntries(MAX_KEYS.map(k=>[k,null])),...Object.fromEntries(MIN_KEYS.map(k=>[k,null])),yaku:new Map()});
 function addStat(to,x){
   to.games+=x.games;
@@ -561,7 +559,6 @@ function toSummary(text){
   const out=rows.slice(1).map(r=>{
     const x=emptyStat(); x.games=1;
     SUM_KEYS.forEach(k=>{const c=col(SUM_COL[k]);if(c>=0)x[k]=num(r[c])});
-    {const c=col(SUM_COL.bigUraWin);x.newG=c>=0&&String(r[c]||"").trim()!==""?1:0}   // 新しい3列の値が入っている対局か
     Object.keys(MAX_COL).forEach(k=>{const c=col(MAX_COL[k]);if(c>=0)x[k]=num(r[c])});
     for(const [n,c] of yc){const v=num(r[c]);if(v)x.yaku.set(n,v)}
     return {gid:(r[cg]||"").trim(),name:cleanName((r[cn]||"").trim()),iid:ci>=0?(r[ci]||"").trim():"",x};
@@ -671,14 +668,9 @@ const STAT_DEFS=[
   {k:"aka",label:"和了平均赤ドラ枚数",val:x=>ratio(x.aka,x.agari),show:x=>avg2(x.aka,x.agari,"枚"),sub:x=>`${x.aka}枚 / 和了${x.agari}回`},
   {k:"ura",label:"和了平均裏ドラ枚数",val:x=>ratio(x.ura,x.agari),show:x=>avg2(x.ura,x.agari,"枚"),sub:x=>`${x.ura}枚 / 和了${x.agari}回`},
   {k:"allDora",label:"和了平均総ドラ枚数",val:x=>ratio(allDora(x),x.agari),show:x=>avg2(allDora(x),x.agari,"枚"),sub:x=>`${allDora(x)}枚 / 和了${x.agari}回`},
-  {k:"bigUraWin",label:"裏3以上和了回数",val:x=>x.newG?x.bigUraWin:null,show:x=>x.newG?x.bigUraWin+"回":"—",sub:newSub},
-  {k:"bigUraDeal",label:"裏3以上放銃回数",val:x=>x.newG?x.bigUraDeal:null,show:x=>x.newG?x.bigUraDeal+"回":"—",sub:newSub,asc:true},
-  {k:"oyaKaburi",label:"4翻以上親被り回数",val:x=>x.newG?x.oyaKaburi:null,show:x=>x.newG?x.oyaKaburi+"回":"—",sub:newSub,asc:true},
   {k:"houjuAvg",label:"平均放銃点",val:x=>ratio(x.houjuPts,x.houju),show:x=>x.houju?comma(x.houjuPts/x.houju)+"点":"—",sub:x=>`放銃${x.houju}回`,asc:true},
   {k:"yaku",label:"和了役一覧",list:true,show:x=>"一覧を見る",sub:x=>`${x.yaku.size}種類 / 和了${x.agari}回`},
 ];
-/* 新しい3列(拡張機能 v1.2.0 から)の下の小さい字。古い集計の対局が混ざるときは、数えた対局数を出す */
-function newSub(x){return !x.newG?"集計なし(新しい拡張機能から)":x.newG<x.games?`集計のある${x.newG}戦 / ${x.games}戦`:`${x.games}戦`}
 /* 詳細成績のタイル(個人・チーム共通)。x=件数、sel=下に開いている項目。タイルを押すと、その項目のランキング(和了役一覧は役の一覧)が下に出る */
 function statTiles(x,sel,id){
   return STAT_DEFS.map(d=>{const t=id!=null&&!d.list?statTier(d.k,id):"";return `<button type="button" class="st${d.list?" list":""}${t?" "+t+"10":""}" data-st="${d.k}" aria-pressed="${d.k===sel}" title="${d.label}${d.list?"":"のランキング"}を見る${t==="top"?"(上位1割)":t==="bot"?"(下位1割)":""}"><span class="k">${d.label}</span><span class="v">${d.show(x)}</span><span class="c">${d.sub(x)}</span></button>`}).join("");
